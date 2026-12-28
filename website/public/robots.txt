@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /404.html
+
+Sitemap: https://pocket-ai-w3id0a.freebuff.site/sitemap.xml

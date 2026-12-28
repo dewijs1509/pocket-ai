@@ -1,0 +1,6 @@
+# The public website is a separate Vite + React project with its own
+# tsconfig, formatter style and build. It is checked by `website`'s
+# `corepack yarn build` (tsc + vite).
+website/
+# Upstream reference clone used for comparison only; never shipped.
+pocketpal-ai/

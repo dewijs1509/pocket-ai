@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="168"
+    android:viewportHeight="168">
+    <group
+        android:translateX="28"
+        android:translateY="28">
+        <group
+            android:name="pal">
+            <path
+                android:name="diamond-shadow"
+                android:fillColor="#C4B5FD"
+                android:pathData="M58 21 Q61 21 63.5 23.5 L92.5 52.5 Q95 55 95 58 Q95 61 92.5 63.5 L63.5 92.5 Q61 95 58 95 Q55 95 52.5 92.5 L23.5 63.5 Q21 61 21 58 Q21 55 23.5 52.5 L52.5 23.5 Q55 21 58 21 Z" />
+            <path
+                android:name="diamond"
+                android:fillColor="#6D28D9"
+                android:pathData="M56 18 Q59 18 61.5 20.5 L91.5 50.5 Q94 53 94 56 Q94 59 91.5 61.5 L61.5 91.5 Q59 94 56 94 Q53 94 50.5 91.5 L20.5 61.5 Q18 59 18 56 Q18 53 20.5 50.5 L50.5 20.5 Q53 18 56 18 Z" />
+            <path
+                android:name="p"
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="M45.5 36 H58 C67.4 36 74 42.2 74 49.5 C74 57 67.4 63 58 63 H52.5 V76 H45.5 Z M52.5 42.5 V56.5 H57.5 C62.5 56.5 66 54 66 49.5 C66 45 62.5 42.5 57.5 42.5 Z" />
+            <path
+                android:name="spark"
+                android:fillColor="#2563EB"
+                android:pathData="M76 31.5 A4.5 4.5 0 1 1 76 22.5 A4.5 4.5 0 1 1 76 31.5 Z" />
+            <path
+                android:name="spark-dot"
+                android:fillColor="#7C3AED"
+                android:pathData="M76 40.8 A1.8 1.8 0 1 1 76 37.2 A1.8 1.8 0 1 1 76 40.8 Z" />
+        </group>
+    </group>
+</vector>
