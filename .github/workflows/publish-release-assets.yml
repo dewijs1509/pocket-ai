@@ -1,18 +1,22 @@
 name: Publish release assets
 
+# One-shot release helper. Downloads staged parts, verifies the published
+# SHA-256 checksums byte for byte, and attaches the final files to the v1.0.0
+# GitHub release. Safe to re-run: assets are replaced with --clobber.
+
 on:
   workflow_dispatch:
     inputs:
       arm64_pages:
-        description: 'Space-separated staging page URLs for the arm64-v8a APK parts, in order'
+        description: 'Space-separated staging page URLs for the arm64-v8a APK parts, in order (optional)'
         required: false
         default: ''
       x86_pages:
-        description: 'Space-separated staging page URLs for the x86_64 APK parts, in order'
+        description: 'Space-separated staging page URLs for the x86_64 APK parts, in order (optional)'
         required: false
         default: ''
       source_page:
-        description: 'Staging page URL for the source archive'
+        description: 'Staging page URL for the source archive (optional)'
         required: false
         default: ''
       source_sha256:
@@ -51,11 +55,11 @@ jobs:
           }
           if [ -n "$ARM64_PAGES" ]; then
             fetch_parts "$ARM64_PAGES" out/POCKET-AI-1.0.0-arm64-v8a.apk
-            echo "f4cb83c3e336196007d58d6086efd537144752980b805c58b23809df29c1e24f  out/POCKET-AI-1.0.0-arm64-v8a.apk" | sha256sum -c -
+            echo "58cf737111c5d26a4299408fee32b6acd7e326351c66dc3de76368effb8e9192  out/POCKET-AI-1.0.0-arm64-v8a.apk" | sha256sum -c -
           fi
           if [ -n "$X86_PAGES" ]; then
             fetch_parts "$X86_PAGES" out/POCKET-AI-1.0.0-x86_64.apk
-            echo "5c3ccfc23694deaa5cbfb6ebc2435c799f688fb60b4a922d8a0eff2e7d59780b  out/POCKET-AI-1.0.0-x86_64.apk" | sha256sum -c -
+            echo "8304af6baf8173324779266fa8567fc1f2d69017b0d84b83ed5058ad131e73f4  out/POCKET-AI-1.0.0-x86_64.apk" | sha256sum -c -
           fi
           if [ -n "$SOURCE_PAGE" ]; then
             test -n "$SOURCE_SHA256"

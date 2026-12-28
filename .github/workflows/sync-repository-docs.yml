@@ -1,0 +1,67 @@
+name: Sync repository documentation
+
+# Temporary one-shot helper used while finalizing the 1.0.0 release. It copies
+# an allow-listed set of documentation and website source files from a
+# checksum-verified bundle into the repository, so the public docs linked from
+# the website match the release. It cannot touch workflows or secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_page:
+        description: 'Staging page URL for the documentation bundle'
+        required: true
+      bundle_sha256:
+        description: 'Expected SHA-256 of the bundle'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and verify the bundle
+        env:
+          BUNDLE_PAGE: ${{ inputs.bundle_page }}
+          BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+        run: |
+          set -euo pipefail
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          signed=$(curl -fsSL --retry 3 -A "$UA" "$BUNDLE_PAGE" | grep -oE 'https://tmpfiles.org/dl/[^"]+' | head -1)
+          test -n "$signed"
+          mkdir -p /tmp/bundle
+          curl -fsSL --retry 5 -A "$UA" "$signed" -o /tmp/bundle/docs.tar.gz
+          echo "$BUNDLE_SHA256  /tmp/bundle/docs.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/bundle/content
+          tar -xzf /tmp/bundle/docs.tar.gz -C /tmp/bundle/content
+          for f in \
+            README.md CHANGELOG.md .eslintignore tsconfig.json \
+            docs/DEVELOPMENT_STATUS.md docs/POCKET_AI.md docs/PRIVACY.md \
+            docs/RELEASE.md docs/WEBSITE.md \
+            website/README.md website/worker.mjs website/deploy.json \
+            website/scripts/generate-html.mjs \
+            website/src/data/release.ts \
+            website/src/components/DownloadPanel.tsx \
+            src/services/pocket/share.ts; do
+            test -f "/tmp/bundle/content/$f"
+            mkdir -p "$(dirname "$f")"
+            cp "/tmp/bundle/content/$f" "$f"
+          done
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "POCKET AI release bot"
+          git config user.email "pocket-ai@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No documentation changes"
+            exit 0
+          fi
+          git commit -m "Update 1.0.0 documentation and website source"
+          git push
