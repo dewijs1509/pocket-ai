@@ -1,0 +1,77 @@
+name: Publish release assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      arm64_pages:
+        description: 'Space-separated staging page URLs for the arm64-v8a APK parts, in order'
+        required: false
+        default: ''
+      x86_pages:
+        description: 'Space-separated staging page URLs for the x86_64 APK parts, in order'
+        required: false
+        default: ''
+      source_page:
+        description: 'Staging page URL for the source archive'
+        required: false
+        default: ''
+      source_sha256:
+        description: 'Expected SHA-256 of the source archive'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download parts and verify checksums
+        env:
+          ARM64_PAGES: ${{ inputs.arm64_pages }}
+          X86_PAGES: ${{ inputs.x86_pages }}
+          SOURCE_PAGE: ${{ inputs.source_page }}
+          SOURCE_SHA256: ${{ inputs.source_sha256 }}
+        run: |
+          set -euo pipefail
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          mkdir -p out
+          fetch_parts() {
+            local pages="$1" target="$2" page signed i=0
+            : > "$target"
+            for page in $pages; do
+              echo "Fetching part $i for $target"
+              signed=$(curl -fsSL --retry 3 -A "$UA" "$page" | grep -oE 'https://tmpfiles.org/dl/[^"]+' | head -1)
+              test -n "$signed"
+              curl -fsSL --retry 5 -A "$UA" "$signed" >> "$target"
+              i=$((i+1))
+            done
+          }
+          if [ -n "$ARM64_PAGES" ]; then
+            fetch_parts "$ARM64_PAGES" out/POCKET-AI-1.0.0-arm64-v8a.apk
+            echo "f4cb83c3e336196007d58d6086efd537144752980b805c58b23809df29c1e24f  out/POCKET-AI-1.0.0-arm64-v8a.apk" | sha256sum -c -
+          fi
+          if [ -n "$X86_PAGES" ]; then
+            fetch_parts "$X86_PAGES" out/POCKET-AI-1.0.0-x86_64.apk
+            echo "5c3ccfc23694deaa5cbfb6ebc2435c799f688fb60b4a922d8a0eff2e7d59780b  out/POCKET-AI-1.0.0-x86_64.apk" | sha256sum -c -
+          fi
+          if [ -n "$SOURCE_PAGE" ]; then
+            test -n "$SOURCE_SHA256"
+            fetch_parts "$SOURCE_PAGE" out/pocket-ai-1.0.0-source.tar.gz
+            echo "$SOURCE_SHA256  out/pocket-ai-1.0.0-source.tar.gz" | sha256sum -c -
+          fi
+          ls -l out
+
+      - name: Upload assets to the v1.0.0 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(ls -A out)" ]; then
+            echo "No assets to upload"
+            exit 0
+          fi
+          gh release upload v1.0.0 out/* --clobber
